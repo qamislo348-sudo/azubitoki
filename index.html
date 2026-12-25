@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AzubiStarter – Für dich</title>
+<style>
+:root{--bg:#0d1014;--panel:#171c23;--panel2:#202731;--ink:#f5f7fa;--muted:#aab4c0;--line:#303946;--accent:#20c997;--pink:#ff477e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:999px;padding:10px 15px;background:var(--accent);color:#06150f;font-weight:750}
+button.ghost{background:var(--panel2);color:var(--ink)}button.liked{background:#542237;color:#ff8eaf}
+.top{height:62px;position:sticky;top:0;z-index:10;background:#0d1014ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100vw - 1180px)/2));gap:16px}
+.brand{font-size:19px;font-weight:900;letter-spacing:-.6px}.brand span{color:var(--accent)}
+.nav{display:flex;gap:7px}.nav button{background:transparent;color:var(--muted);padding:9px 13px}.nav button.active{background:var(--panel2);color:var(--ink)}
+.shell{max-width:1180px;margin:auto;padding:20px 16px 70px}
+.page{display:none}.page.active{display:block}
+.feed-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.feed-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.feed-head h1{font-size:23px;margin:0}
+.feed-tabs{display:flex;gap:16px}.feed-tabs button{background:none;color:var(--muted);padding:6px 0;border-radius:0}.feed-tabs button.active{color:var(--ink);border-bottom:2px solid var(--accent)}
+.feed{display:grid;gap:18px}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.post-top{display:flex;align-items:center;gap:10px;padding:13px 15px}
+.avatar{height:42px;width:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#20c997,#547bff);font-weight:900;color:#06150f}
+.person-name{font-weight:800}.sub{color:var(--muted);font-size:12px}
+.follow{margin-left:auto;background:var(--panel2);color:var(--ink);padding:8px 13px}
+.post-media{position:relative;background:linear-gradient(145deg,#193c40,#26314c 55%,#5a3452);aspect-ratio:9/11;max-height:620px;display:grid;place-items:center;overflow:hidden}
+.post-media video{width:100%;height:100%;object-fit:cover;background:#000}
+.media-placeholder{padding:30px;text-align:center;max-width:460px}
+.media-placeholder .emoji{font-size:72px;display:block;margin-bottom:12px}
+.media-placeholder h2{font-size:clamp(23px,4vw,38px);line-height:1.12;margin:0 0 10px}
+.media-placeholder p{color:#e0e9f2;margin:0;font-size:16px}
+.media-label{position:absolute;left:14px;bottom:14px;background:#0009;padding:6px 10px;border-radius:20px;font-size:12px}
+.post-bottom{padding:13px 15px 15px}
+.post-actions{display:flex;align-items:center;gap:15px;margin-bottom:9px}
+.action{background:none;color:var(--ink);padding:5px 0;font-size:23px}.action span{font-size:13px;margin-left:4px}.action.liked{color:var(--pink)}
+.caption{margin:0 0 6px}.caption b{margin-right:5px}.tags{color:#79d9c0;font-size:13px}
+.sidebar{position:sticky;top:82px;display:grid;gap:14px}
+.side-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.side-card h3{margin:0 0 10px;font-size:15px}.side-card p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.mini-profile{display:flex;gap:10px;align-items:center;margin:12px 0}
+.profile-row{display:flex;align-items:center;gap:10px}
+.form-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:700px}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#0f141a;color:var(--ink);padding:11px}
+textarea{min-height:90px;resize:vertical}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.profile-card p{color:var(--muted);white-space:pre-wrap}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:30;place-items:center;padding:18px}.modal-bg.open{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0}
+.small{color:var(--muted);font-size:12px}.empty{padding:30px;text-align:center;color:var(--muted)}
+.message{padding:10px;background:var(--panel2);border-radius:10px;margin:9px 0}
+.cv-wrap{margin-top:42px;border-top:1px solid var(--line);padding-top:24px}.cv-wrap details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.cv-wrap summary{font-weight:800;cursor:pointer}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.cv-grid section{background:#11171e;border:1px solid var(--line);border-radius:12px;padding:14px}
+.cv-grid pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce5ed}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#06150f;padding:10px 16px;border-radius:30px;font-weight:800;display:none;z-index:40}
+@media(max-width:780px){.feed-layout{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:1fr 1fr}.post-media{aspect-ratio:9/12;max-height:none}.top{padding:0 12px}.brand{font-size:16px}.nav button{padding:8px;font-size:13px}}
+@media(max-width:520px){.sidebar{grid-template-columns:1fr}.grid-two,.cv-grid{grid-template-columns:1fr}.shell{padding:13px 10px 50px}.feed-head h1{font-size:20px}.post{border-radius:13px}.post-media{aspect-ratio:9/13}.top{height:56px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Azubi<span>Starter</span></div>
+  <nav class="nav">
+    <button class="active" data-page="home">Für dich</button>
+    <button data-page="discover">Entdecken</button>
+    <button data-page="inbox">Nachrichten</button>
+    <button data-page="me">Profil</button>
+    <button data-page="premium">Abo</button>
+  </nav>
+</header>
+<main class="shell">
+<section id="page-home" class="page active">
+ <div class="feed-layout">
+  <div>
+   <div class="feed-head"><h1>Für dich</h1><div class="feed-tabs"><button class="active" id="forYouTab">For You</button><button id="followingTab">Folge ich</button></div></div>
+   <div class="feed" id="feed"></div>
+  </div>
+  <aside class="sidebar">
+   <div class="side-card">
+    <h3>Dein Profil</h3><div id="myMiniProfile"><p>Stell dich der Community vor.</p></div>
+    <button id="editProfileBtn" class="ghost">Profil bearbeiten</button>
+   </div>
+   <div class="side-card">
+    <h3>Teile deine Geschichte</h3><p>Erzähl, wer du bist, was du suchst oder lade ein Video hoch.</p>
+    <button id="createBtn">＋ Beitrag erstellen</button>
+   </div>
+   <div class="side-card">
+    <h3>Neue Leute kennenlernen</h3><p>Entdecke andere Azubis und ihre Geschichten.</p>
+    <button class="ghost" data-goto="discover">Profile entdecken</button>
+   </div>
+  </aside>
+ </div>
+</section>
+<section id="page-discover" class="page">
+ <h1>Menschen entdecken</h1><p class="small">Lerne andere aus der Community kennen.</p><div id="profiles" class="profiles"></div>
+</section>
+<section id="page-inbox" class="page">
+ <h1>Nachrichten</h1><p class="small">Deine Nachrichten auf diesem Gerät.</p><div id="messages"></div>
+</section>
+
+<section id="page-premium" class="page">
+ <h1>AzubiStarter Plus</h1>
+ <p class="small">Für einen kleinen Monatsbeitrag bekommst du mehr Möglichkeiten, dein Profil und deine Beiträge sichtbar zu machen. Die Community bleibt grundsätzlich kostenlos.</p>
+ <div class="form-card" style="max-width:680px">
+  <div class="sub" style="color:#20c997;font-weight:800">EIN ABO. ALLE PLUS-EXTRAS.</div>
+  <h2 style="font-size:38px;margin:8px 0">1,99 € <span class="small">/ Monat</span></h2>
+  <p>Monatliches Abo – keine Jahresbindung. Kündigung zum Ende des bezahlten Abrechnungszeitraums.</p>
+  <h3>Das ist in Plus enthalten</h3>
+  <ul>
+   <li><b>Verifizierungsabzeichen:</b> sichtbares Abzeichen nach erfolgreicher Identitäts- bzw. Profilprüfung. Die Zahlung allein verifiziert niemanden.</li>
+   <li><b>Mehr Reichweite:</b> monatliches Kontingent an Beitrags-Boosts. Gekaufte bzw. geboostete Platzierungen werden als „Gesponsert“ oder „Boost“ gekennzeichnet.</li>
+   <li><b>Profil hervorheben:</b> zeitlich begrenzte Hervorhebung im Entdecken-Bereich.</li>
+   <li><b>Profilbesucher sehen:</b> eine Liste der Besucher, soweit diese Funktion datenschutzkonform aktiviert ist und Besucher-Einstellungen dies erlauben.</li>
+   <li><b>Video-Uploads:</b> kurze Videos im eigenen Profil und Feed teilen, sobald der sichere Video-Upload verfügbar ist.</li>
+  </ul>
+  <h3>Weiterhin kostenlos</h3>
+  <p>Feed ansehen, Beiträge erstellen, liken, kommentieren, anderen folgen, Nachrichten schreiben und ein normales Profil nutzen.</p>
+  <p class="small">Die Plus-Funktionen sind das geplante Leistungsversprechen. In dieser Projektversion wird noch kein Premium-Status sicher gespeichert und keine der fünf Funktionen technisch freigeschaltet. Vor dem Verkauf müssen Anmeldung, Datenbank, Abo-Prüfung und die jeweiligen Funktionen fertiggestellt und getestet werden.</p>
+  <label>E-Mail für den Zahlungsbeleg</label>
+  <input id="billingEmail" type="email" placeholder="deine@email.de" autocomplete="email">
+  <p class="small">Der Checkout wird über Stripe geöffnet. Der tatsächliche Preis muss in Stripe ebenfalls auf 1,99 € pro Monat eingestellt sein.</p>
+  <button id="subscribeBtn">AzubiStarter Plus für 1,99 € / Monat abonnieren</button>
+  <p id="billingStatus" class="small" role="status" aria-live="polite"></p>
+ </div>
+ <div class="form-card" style="max-width:680px;margin-top:14px">
+  <b>Warum kostet Plus so wenig?</b>
+  <p class="small">AzubiStarter soll für Auszubildende bezahlbar bleiben. Deshalb gibt es nur ein übersichtliches Monatsabo statt komplizierter Paketstufen. Die kostenlosen Kernfunktionen bleiben erhalten.</p>
+  <b>Vor dem öffentlichen Verkauf</b>
+  <p class="small">Ein bezahltes Abo schaltet in dieser Version noch keine geschützten Premium-Funktionen frei. Dafür braucht es Benutzerkonten, eine Datenbank und eine serverseitige Prüfung des Stripe-Abo-Status. Außerdem müssen Kündigung, Widerruf, Preisangaben, Datenschutz und Moderation fertig eingerichtet sein.</p>
+ </div>
+</section>
+
+<section id="page-me" class="page">
+ <h1>Dein Profil</h1>
+ <div class="form-card">
+  <label>Anzeigename</label><input id="pName" placeholder="Wie sollen dich andere nennen?">
+  <label>Über mich</label><textarea id="pBio" placeholder="Erzähl etwas über dich – wer bist du, was machst du gerne?"></textarea>
+  <div class="grid-two"><div><label>Wunschberuf</label><input id="pJob" placeholder="z. B. Pflegefachkraft"></div><div><label>Interessen</label><input id="pInterests" placeholder="z. B. Fußball, Musik"></div></div>
+  <label>Profilbild-URL (optional)</label><input id="pAvatar" placeholder="https://...">
+  <p class="small">Dein Profil wird lokal in diesem Browser gespeichert.</p><button id="saveProfile">Profil speichern</button>
+ </div>
+ <h2>Deine Beiträge</h2><div id="myPosts" class="profiles"></div>
+</section>
+
+<div class="cv-wrap">
+ <details>
+  <summary>Azubi-Starter: Lebenslauf &amp; Anschreiben öffnen</summary>
+  <p class="small">Der bisherige Bewerbungshelfer bleibt hier erhalten.</p>
+  <div class="cv-grid">
+   <section><h3>Deine Angaben</h3>
+    <label>Name</label><input id="cvName" placeholder="Vor- und Nachname">
+    <label>E-Mail</label><input id="cvMail" placeholder="name@beispiel.de">
+    <label>Telefon</label><input id="cvTel">
+    <label>Wohnort</label><input id="cvOrt">
+    <label>Gewünschte Stelle</label><input id="cvJob" placeholder="Ausbildung als ...">
+    <label>Kurzprofil</label><textarea id="cvProfil"></textarea>
+    <label>Praktika, Nebenjobs, Ehrenamt</label><textarea id="cvErf"></textarea>
+    <label>Ausbildung / Schule</label><textarea id="cvBild"></textarea>
+    <label>Fähigkeiten und Sprachen</label><textarea id="cvSkill"></textarea>
+    <label>Firma</label><input id="cvFirma">
+    <label>Warum dieser Beruf und diese Firma?</label><textarea id="cvWarum"></textarea>
+   </section>
+   <section><h3>Lebenslauf-Vorschau</h3><pre id="cvPreview"></pre><button id="copyCv">Lebenslauf kopieren</button><h3>Anschreiben</h3><pre id="letterPreview"></pre><button id="copyLetter">Anschreiben kopieren</button></section>
+  </div>
+ </details>
+</div>
+</main>
+
+<div class="modal-bg" id="createModal"><div class="modal">
+ <div class="modal-head"><h2>Beitrag erstellen</h2><button class="ghost" id="closeCreate">✕</button></div>
+ <label>Dein Text</label><textarea id="postText" placeholder="Was möchtest du der Community erzählen?"></textarea>
+ <label>Video-Datei auswählen</label><input id="postFile" type="file" accept="video/*">
+ <p class="small">Videos werden in diesem Browser gespeichert. Für eine echte öffentliche Plattform braucht es später einen Server.</p>
+ <label>Oder Video-URL</label><input id="postUrl" placeholder="https://...mp4">
+ <button id="publish">Veröffentlichen</button>
+</div></div>
+<div class="modal-bg" id="personModal"><div class="modal">
+ <div class="modal-head"><h2 id="personTitle">Profil</h2><button class="ghost" id="closePerson">✕</button></div>
+ <div id="personDetails"></div>
+ <label>Nachricht schreiben</label><textarea id="messageText" placeholder="Schreib eine freundliche Nachricht ..."></textarea>
+ <button id="sendMessage">Nachricht senden</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const STORE="azubistarter-social-v2";
+const sampleProfiles=[
+ {id:"demo1",name:"Mia",job:"Auf der Suche nach einer Ausbildung im sozialen Bereich",bio:"Hey! Ich bin Mia 😊 Ich interessiere mich für soziale Berufe, helfe gerne Menschen und freue mich darauf, hier andere Azubis kennenzulernen.",interests:"Musik · Freunde · Menschen helfen",avatar:""},
+ {id:"demo2",name:"Ben",job:"Angehender Fachinformatiker",bio:"Ich liebe Technik und Gaming und lerne gerade alles rund ums Programmieren. Gibt es hier noch andere IT-Begeisterte?",interests:"Gaming · Computer · Fußball",avatar:""},
+ {id:"demo3",name:"Aylin",job:"Ausbildung im Einzelhandel",bio:"Ich bin offen, kreativ und arbeite gerne mit Menschen. Ich teile hier meine Erfahrungen auf dem Weg in die Ausbildung.",interests:"Mode · Zeichnen · Tanzen",avatar:""}
+];
+const samplePosts=[
+ {id:"s1",authorId:"demo1",author:"Mia",time:"Heute",text:"Hey zusammen! 💚 Ich suche gerade einen Ausbildungsplatz und würde mich freuen, andere kennenzulernen, die gerade das Gleiche erleben. Was macht ihr gerade?",tag:"#Ausbildungssuche",emoji:"👋",headline:"Auf dem Weg zur Ausbildung",likes:24,comments:3,followingOnly:false,sample:true},
+ {id:"s2",authorId:"demo2",author:"Ben",time:"Gestern",text:"Mein Tipp: Traut euch, auch ohne perfekte Noten Bewerbungen zu verschicken. Motivation zählt auch! Was habt ihr für Erfahrungen gemacht?",tag:"#AzubiTipps",emoji:"💻",headline:"Kleiner Mutmacher für euch",likes:18,comments:2,followingOnly:false,sample:true},
+ {id:"s3",authorId:"demo3",author:"Aylin",time:"Vor 2 Tagen",text:"Ich wollte mich kurz vorstellen: Ich liebe es, mit Menschen zu arbeiten und freue mich auf meinen Start ins Berufsleben. Erzählt doch mal von euch! ✨",tag:"#StellDichVor",emoji:"✨",headline:"Das bin ich!",likes:31,comments:5,followingOnly:false,sample:true}
+];
+let db=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");return {profile:x.profile||{name:"",bio:"",job:"",interests:"",avatar:""},posts:x.posts||[],likes:x.likes||[],following:x.following||[],messages:x.messages||[]}}catch(e){return {profile:{},posts:[],likes:[],following:[],messages:[]}}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){toast("Speicher voll – Video eventuell zu groß.")}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initials(n){return (n||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2200)}
+function allProfiles(){return [...sampleProfiles,...(db.profile.name?[{...db.profile,id:"me",isMe:true}]:[])]}
+function allPosts(){return [...db.posts,...samplePosts]}
+let currentPerson=null,feedMode="forYou";
+function page(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+name));document.querySelectorAll(".nav [data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));if(name==="discover")renderProfiles();if(name==="inbox")renderMessages();if(name==="me")renderMe();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>page(b.dataset.goto));
+document.getElementById("forYouTab").onclick=()=>{feedMode="forYou";setFeedTabs();renderFeed()};
+document.getElementById("followingTab").onclick=()=>{feedMode="following";setFeedTabs();renderFeed()};
+function setFeedTabs(){document.getElementById("forYouTab").classList.toggle("active",feedMode==="forYou");document.getElementById("followingTab").classList.toggle("active",feedMode==="following")}
+function avatarHtml(name,url){return url?`<img class="avatar" src="${esc(url)}" alt="" style="object-fit:cover">`:`<div class="avatar">${esc(initials(name))}</div>`}
+function renderFeed(){
+ const root=document.getElementById("feed");let posts=allPosts().filter(p=>!p.followingOnly||db.following.includes(p.authorId));
+ if(feedMode==="following")posts=posts.filter(p=>db.following.includes(p.authorId)||p.authorId==="me");
+ if(!posts.length){root.innerHTML='<div class="post empty">Hier ist es noch ruhig. Folge Profilen oder schau später wieder vorbei.</div>';return}
+ root.innerHTML=posts.map(p=>{
+ const liked=db.likes.includes(p.id),profile=allProfiles().find(x=>x.id===p.authorId)||{};
+ let media=p.videoData?`<video controls playsinline src="${p.videoData}"></video>`:p.videoUrl&&/\.mp4(\?|$)/i.test(p.videoUrl)?`<video controls playsinline src="${esc(p.videoUrl)}"></video>`:`<div class="media-placeholder"><span class="emoji">${esc(p.emoji||"🎬")}</span><h2>${esc(p.headline||"Ein Beitrag aus der Community")}</h2><p>${esc(p.tag||"Echte Geschichten. Echte Menschen.")}</p></div>`;
+ return `<article class="post" id="post-${esc(p.id)}"><div class="post-top"><div data-open="${esc(p.authorId)}" style="display:flex;align-items:center;gap:10px;cursor:pointer">${avatarHtml(p.author,profile.avatar)}<div><div class="person-name">${esc(p.author)}</div><div class="sub">${esc(profile.job||"Community-Mitglied")} · ${esc(p.time||"Gerade eben")}</div></div></div>${p.authorId!=="me"?`<button class="follow" data-follow="${esc(p.authorId)}">${db.following.includes(p.authorId)?"Folge ich":"Folgen"}</button>`:"<span class='sub' style='margin-left:auto'>Dein Beitrag</span>"}</div><div class="post-media">${media}<span class="media-label">AzubiStarter · Für dich</span></div><div class="post-bottom"><div class="post-actions"><button class="action ${liked?"liked":""}" data-like="${esc(p.id)}">${liked?"♥":"♡"} <span>${(p.likes||0)+(liked?1:0)}</span></button><button class="action" data-comment="${esc(p.id)}">▢ <span>${p.comments||0}</span></button><button class="action" data-open="${esc(p.authorId)}">◉ <span>Profil</span></button></div><p class="caption"><b>${esc(p.author)}</b>${esc(p.text)}</p><div class="tags">${esc(p.tag||"")}</div></div></article>`;
+ }).join("");
+ root.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const id=b.dataset.like;if(db.likes.includes(id))db.likes=db.likes.filter(x=>x!==id);else db.likes.push(id);save();renderFeed()});
+ root.querySelectorAll("[data-follow]").forEach(b=>b.onclick=()=>{const id=b.dataset.follow;if(db.following.includes(id))db.following=db.following.filter(x=>x!==id);else db.following.push(id);save();renderFeed()});
+ root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openPerson(b.dataset.open));
+ root.querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>{const p=allPosts().find(x=>x.id===b.dataset.comment);if(p)toast("Kommentare werden im nächsten Ausbau ergänzt.")});
+}
+function renderProfiles(){
+ const root=document.getElementById("profiles"),people=allProfiles();
+ root.innerHTML=people.map(p=>`<article class="profile-card">${avatarHtml(p.name,p.avatar)}<h3>${esc(p.name)} ${p.isMe?"(Du)":""}</h3><div class="sub">${esc(p.job||"")}</div><p>${esc(p.bio||"Noch keine Vorstellung.")}</p><div class="sub">${esc(p.interests||"")}</div>${p.isMe?"":`<button data-profile-open="${esc(p.id)}">Profil ansehen</button>`}</article>`).join("");
+ root.querySelectorAll("[data-profile-open]").forEach(b=>b.onclick=()=>openPerson(b.dataset.profileOpen));
+}
+function openPerson(id){
+ const p=allProfiles().find(x=>x.id===id);if(!p){toast("Profil nicht gefunden.");return}
+ currentPerson=p;
+ document.getElementById("personTitle").textContent=p.name;
+ document.getElementById("personDetails").innerHTML=`<div class="profile-row">${avatarHtml(p.name,p.avatar)}<div><b>${esc(p.name)}</b><div class="sub">${esc(p.job||"")}</div></div></div><p>${esc(p.bio||"Noch keine Vorstellung.")}</p><div class="sub">${esc(p.interests||"")}</div>`;
+ document.getElementById("messageText").value="";
+ document.getElementById("personModal").classList.add("open");
+}
+function renderMessages(){const root=document.getElementById("messages");root.innerHTML=db.messages.length?db.messages.slice().reverse().map(m=>`<div class="message"><b>An ${esc(m.to)}</b><p>${esc(m.text)}</p><div class="sub">${new Date(m.time).toLocaleString("de-DE")}</div></div>`).join(""):'<div class="form-card">Noch keine Nachrichten. Öffne ein Profil und schreib der Person eine Nachricht.</div>'}
+function renderMe(){
+ const p=db.profile;["pName","pBio","pJob","pInterests","pAvatar"].forEach((id,i)=>{const v=[p.name,p.bio,p.job,p.interests,p.avatar][i]||"";if(document.activeElement.id!==id)document.getElementById(id).value=v});
+ document.getElementById("myPosts").innerHTML=db.posts.length?db.posts.map(x=>`<div class="profile-card"><b>${esc(x.headline||"Dein Beitrag")}</b><p>${esc(x.text)}</p></div>`).join(""):'<div class="small">Du hast noch nichts veröffentlicht.</div>';
+}
+function renderMini(){const p=db.profile;document.getElementById("myMiniProfile").innerHTML=p.name?`<div class="profile-row">${avatarHtml(p.name,p.avatar)}<div><b>${esc(p.name)}</b><div class="sub">${esc(p.job||"")}</div></div></div><p>${esc(p.bio||"")}</p>`:'<p>Erstelle dein Profil und stell dich vor.</p>'}
+document.getElementById("editProfileBtn").onclick=()=>page("me");
+document.getElementById("saveProfile").onclick=()=>{db.profile={
+ name:document.getElementById("pName").value.trim(),
+ bio:document.getElementById("pBio").value.trim(),
+ job:document.getElementById("pJob").value.trim(),
+ interests:document.getElementById("pInterests").value.trim(),
+ avatar:document.getElementById("pAvatar").value.trim()
+};if(!db.profile.name){toast("Bitte gib einen Anzeigenamen ein.");return}save();renderMini();renderMe();renderFeed();toast("Profil gespeichert!")};
+const createModal=document.getElementById("createModal");
+document.getElementById("createBtn").onclick=()=>{if(!db.profile.name){page("me");toast("Erstelle zuerst dein Profil.");return}createModal.classList.add("open")};
+document.getElementById("closeCreate").onclick=()=>createModal.classList.remove("open");
+document.getElementById("publish").onclick=async()=>{
+ if(!db.profile.name){toast("Erstelle zuerst dein Profil.");return}
+ const text=document.getElementById("postText").value.trim(),url=document.getElementById("postUrl").value.trim(),file=document.getElementById("postFile").files[0];
+ if(!text&&!file&&!url){toast("Schreib etwas oder wähle ein Video.");return}
+ let videoData="";if(file){if(file.size>1*1024*1024){toast("In dieser Demo sind lokale Videos auf 1 MB begrenzt. Für größere Uploads ist ein Videospeicher nötig.");return}videoData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+ if(url&&!/^https?:\/\//i.test(url)){toast("Bitte eine gültige URL eingeben.");return}
+ db.posts.unshift({id:"p"+Date.now(),authorId:"me",author:db.profile.name,time:"Gerade eben",text,videoData,videoUrl:url,headline:text.slice(0,48)||"Mein Video",tag:"#MeineGeschichte",likes:0,comments:0});
+ save();document.getElementById("postText").value="";document.getElementById("postUrl").value="";document.getElementById("postFile").value="";createModal.classList.remove("open");renderFeed();renderMe();toast("Dein Beitrag ist im Feed!");
+};
+document.getElementById("closePerson").onclick=()=>document.getElementById("personModal").classList.remove("open");
+document.getElementById("sendMessage").onclick=()=>{if(!currentPerson)return;const text=document.getElementById("messageText").value.trim();if(!text){toast("Schreib zuerst eine Nachricht.");return}db.messages.push({to:currentPerson.name,text,time:Date.now()});save();document.getElementById("personModal").classList.remove("open");toast("Nachricht lokal gespeichert.");};
+renderMini();renderFeed();
+
+// Bewerbungshelfer aus der bisherigen Datei
+const cvIds=["cvName","cvMail","cvTel","cvOrt","cvJob","cvProfil","cvErf","cvBild","cvSkill","cvFirma","cvWarum"];
+const cvData=()=>Object.fromEntries(cvIds.map(id=>[id,document.getElementById(id).value]));
+function renderCv(){const d=cvData(),v=k=>d[k].trim(),block=(h,x)=>x?`\n\n${h.toUpperCase()}\n${x}`:"";
+ document.getElementById("cvPreview").textContent=(v("cvName")||"Dein Name")+"\n"+[v("cvMail"),v("cvTel"),v("cvOrt")].filter(Boolean).join(" · ")+block("Bewerbung als",v("cvJob"))+block("Profil",v("cvProfil"))+block("Erfahrung",v("cvErf"))+block("Ausbildung",v("cvBild"))+block("Fähigkeiten und Sprachen",v("cvSkill"));
+ document.getElementById("letterPreview").textContent=`Bewerbung um einen Ausbildungsplatz: ${v("cvJob")||"[Beruf]"}\n\nSehr geehrte Damen und Herren,\n\nhiermit bewerbe ich mich bei ${v("cvFirma")||"[Firma]"} um den oben genannten Ausbildungsplatz.\n\n${v("cvWarum")||"[Warum dieser Beruf und diese Firma?]"}\n\nÜber eine Einladung zum Vorstellungsgespräch freue ich mich sehr.\n\nMit freundlichen Grüßen\n${v("cvName")||"[Dein Name]"}`;
+}
+cvIds.forEach(id=>document.getElementById(id).addEventListener("input",renderCv));renderCv();
+async function copyText(text){
+ try{
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(text);toast("Text kopiert!");return;}
+  const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+  const ok=document.execCommand("copy");area.remove();toast(ok?"Text kopiert!":"Bitte Text markieren und manuell kopieren.");
+ }catch(e){toast("Bitte Text markieren und manuell kopieren.");}
+}
+document.getElementById("copyCv").onclick=()=>copyText(document.getElementById("cvPreview").textContent);
+document.getElementById("copyLetter").onclick=()=>copyText(document.getElementById("letterPreview").textContent);
+
+// Stripe Checkout: die eigentliche Zahlung wird serverseitig über eine Netlify Function gestartet.
+const subscribeButton=document.getElementById("subscribeBtn");
+if(subscribeButton){
+ subscribeButton.addEventListener("click",async()=>{
+  const email=document.getElementById("billingEmail").value.trim();
+  const status=document.getElementById("billingStatus");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Bitte gib eine gültige E-Mail-Adresse ein.";return;}
+  subscribeButton.disabled=true;status.textContent="Zahlungsseite wird vorbereitet …";
+  try{
+   const response=await fetch("/.netlify/functions/create-checkout-session",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})
+   });
+   const result=await response.json();
+   if(!response.ok||!result.url)throw new Error(result.error||"Checkout konnte nicht gestartet werden.");
+   window.location.assign(result.url);
+  }catch(error){status.textContent=error.message||"Es ist ein Fehler aufgetreten. Bitte versuche es später erneut.";subscribeButton.disabled=false;}
+ });
+}
+const params=new URLSearchParams(window.location.search);
+if(params.get("abo")==="erfolgreich")toast("Stripe meldet die Rückkehr vom Checkout. Die Zahlungsbestätigung wird per Webhook verarbeitet.");
+if(params.get("abo")==="abgebrochen")toast("Der Bezahlvorgang wurde abgebrochen.");
+
+</script>
+</body></html>
